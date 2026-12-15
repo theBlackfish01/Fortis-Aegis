@@ -1,0 +1,54 @@
+[project]
+name = "fortis-aegis"
+version = "0.1.0"
+description = "An offline experiment in multi-horizon return forecasting"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "lightning==2.6.1",
+    "numpy==2.4.2",
+    "pandas==2.3.3",
+    "pydantic==2.12.5",
+    "pytorch-forecasting==1.6.1",
+    "torch==2.10.0",
+]
+
+[project.scripts]
+fortis = "fortis.cli:main"
+
+[project.optional-dependencies]
+finbert = ["transformers>=4.57.6,<5"]
+
+[dependency-groups]
+dev = ["pytest>=9,<10", "ruff>=0.15,<0.16"]
+
+[build-system]
+requires = ["uv_build==0.10.7"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "fortis"
+
+[tool.uv]
+environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
